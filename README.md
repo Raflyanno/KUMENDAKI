@@ -6,7 +6,7 @@
 ![Architecture](https://img.shields.io/badge/Architecture-Offline--First-2E7D32)
 ![Status](https://img.shields.io/badge/Stage-Prototype-orange)
 
-**KUMENDAKI** adalah prototype aplikasi bergerak *offline-first* untuk ekosistem pendakian gunung pada klaster enam gunung di Jawa Tengah dan DIY (**Prau, Sindoro, Sumbing, Merbabu, Slamet**, serta **Merapi** sebagai studi kasus *blacklist* status vulkanik). Proyek ini dikembangkan oleh **Kelompok 12 Kelas A Informatika FT UNSOED** sebagai solusi terpadu untuk keselamatan pendaki, navigasi luring di area tanpa sinyal (*blank spot*), hingga gamifikasi paspor pendakian digital.
+**KUMENDAKI** adalah prototype aplikasi bergerak *offline-first* untuk ekosistem pendakian gunung pada klaster enam gunung di Jawa Tengah dan DIY (**Prau, Sindoro, Sumbing, Merbabu, Slamet**, serta **Merapi** sebagai studi kasus *blacklist* status vulkanik). Proyek ini dikembangkan oleh **Raflyanno Kautsar Wibowo** sebagai solusi terpadu untuk keselamatan pendaki, navigasi luring di area tanpa sinyal (*blank spot*), hingga gamifikasi paspor pendakian digital.
 
 ---
 
@@ -105,14 +105,6 @@ Untuk menjalankan pengujian unit dan widget yang tersedia:
 ```bash
 flutter test
 ```
-
----
-
-## Aset Desain & Dokumentasi
-
-- **Proposal Proyek:** [ProposalPlatform_A_K12_KUMENDAKI.pdf](./ProposalPlatform_A_K12_KUMENDAKI.pdf)
-- **Pratinjau Sistem Desain & Layar:** Tersedia di folder [`aset/`](./aset/) (`00` hingga `04` dan `design.html`).
-- **Figma Plugin Generator:** `code.js` dan `manifest.json` untuk membantu generasi komponen desain di Figma.
 
 ---
 
