@@ -319,5 +319,36 @@ void main() {
       expect(prau.weatherCondition, WeatherCondition.hujanPetir);
       expect(prau.referenceSource, contains('BMKG Open Data'));
     });
+
+    test('AntiCheatValidator menolak koordinat di luar rentang geografis', () {
+      final prauCps =
+          SeedData.checkpoints.where((c) => c.mountainId == 'mtn_prau').toList();
+      final invalidPoints = [
+        GpsPoint(
+          id: 'bad_1',
+          activityId: 'act_bad',
+          latitude: 95.0,
+          longitude: 109.9,
+          elevationMdpl: 2500,
+          recordedAt: DateTime(2026, 8, 1, 7, 0),
+        ),
+        GpsPoint(
+          id: 'bad_2',
+          activityId: 'act_bad',
+          latitude: -7.2,
+          longitude: 109.9,
+          elevationMdpl: 2510,
+          recordedAt: DateTime(2026, 8, 1, 7, 5),
+        ),
+      ];
+
+      final result = AntiCheatValidator.validate(
+        points: invalidPoints,
+        mountainCheckpoints: prauCps,
+      );
+      expect(result.status, ValidationStatus.rejected);
+      expect(result.pointsAwarded, 0);
+      expect(result.unlockSticker, isFalse);
+    });
   });
 }

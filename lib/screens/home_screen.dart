@@ -3,6 +3,7 @@
 import '../data/seed_data.dart';
 import '../models/entities.dart';
 import '../models/enums.dart';
+import '../services/backend_config.dart';
 import '../services/safety_gate_service.dart';
 import '../state/app_state.dart';
 import '../theme/design_system_theme.dart';
@@ -62,6 +63,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showUserSwitcherSheet(BuildContext context) {
+    if (BackendConfig.isSupabaseConfigured) {
+      _showSupabaseAuthSheet(context);
+      return;
+    }
     showModalBottomSheet(
       context: context,
       backgroundColor: DesignColors.surface,
@@ -127,6 +132,156 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showSupabaseAuthSheet(BuildContext context) {
+    final emailCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
+    bool isRegister = false;
+    bool busy = false;
+    String? feedback;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DesignColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        side: BorderSide(color: DesignColors.borderStrong),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) {
+          final signedIn = widget.state.authService.hasActiveSession;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              16,
+              20,
+              24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  signedIn
+                      ? 'Akun KUMENDAKI (${widget.state.currentUser.role.label})'
+                      : (isRegister ? 'Daftar Akun Pendaki' : 'Masuk Akun KUMENDAKI'),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: DesignColors.alpine,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (signedIn) ...[
+                  Text(
+                    '${widget.state.currentUser.displayName} • ${widget.state.currentUser.email}',
+                    style: const TextStyle(color: DesignColors.zinc400),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: DesignColors.hazard,
+                      ),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              setSheetState(() => busy = true);
+                              await widget.state.signOutSupabase();
+                              if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                            },
+                      child: const Text('Keluar (Sign Out)'),
+                    ),
+                  ),
+                ] else ...[
+                  if (isRegister) ...[
+                    TextField(
+                      controller: nameCtrl,
+                      style: const TextStyle(color: DesignColors.alpine),
+                      decoration: const InputDecoration(
+                        labelText: 'Nama Tampilan',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  TextField(
+                    controller: emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    style: const TextStyle(color: DesignColors.alpine),
+                    decoration: const InputDecoration(labelText: 'Email'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: passCtrl,
+                    obscureText: true,
+                    style: const TextStyle(color: DesignColors.alpine),
+                    decoration: const InputDecoration(labelText: 'Kata Sandi'),
+                  ),
+                  if (feedback != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      feedback!,
+                      style: const TextStyle(
+                        color: DesignColors.caution,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              setSheetState(() {
+                                busy = true;
+                                feedback = null;
+                              });
+                              final res = isRegister
+                                  ? await widget.state.signUpWithSupabase(
+                                      email: emailCtrl.text,
+                                      password: passCtrl.text,
+                                      displayName: nameCtrl.text,
+                                    )
+                                  : await widget.state.signInWithSupabase(
+                                      email: emailCtrl.text,
+                                      password: passCtrl.text,
+                                    );
+                              if (!sheetCtx.mounted) return;
+                              if (res.success && res.user != null) {
+                                Navigator.pop(sheetCtx);
+                              } else {
+                                setSheetState(() {
+                                  busy = false;
+                                  feedback = res.message;
+                                });
+                              }
+                            },
+                      child: Text(isRegister ? 'Daftar' : 'Masuk'),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () => setSheetState(() => isRegister = !isRegister),
+                    child: Text(
+                      isRegister
+                          ? 'Sudah punya akun? Masuk'
+                          : 'Belum punya akun? Daftar Pendaki',
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }

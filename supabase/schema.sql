@@ -21,7 +21,10 @@ create policy "Pengguna dapat melihat profil sendiri"
 create policy "Pengguna dapat memperbarui nama profil sendiri"
   on public.profiles for update
   using (auth.uid() = id)
-  with check (auth.uid() = id);
+  with check (
+    auth.uid() = id
+    and role = (select p.role from public.profiles p where p.id = auth.uid())
+  );
 
 -- Trigger otomatis membuat baris profiles saat user mendaftar via Supabase Auth
 create or replace function public.handle_new_user()
@@ -183,7 +186,8 @@ create policy "Semua pengguna terautentikasi dapat membaca log audit"
 create policy "Hanya Admin yang dapat menulis log audit"
   on public.safety_audit_logs for insert
   with check (
-    exists (
+    admin_id = auth.uid()
+    and exists (
       select 1 from public.profiles
       where id = auth.uid() and role = 'admin'
     )

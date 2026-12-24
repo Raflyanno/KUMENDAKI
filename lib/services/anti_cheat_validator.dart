@@ -41,6 +41,25 @@ class AntiCheatValidator {
       );
     }
 
+    if (points.any((p) =>
+        !p.latitude.isFinite ||
+        !p.longitude.isFinite ||
+        !p.elevationMdpl.isFinite ||
+        p.latitude < -90 ||
+        p.latitude > 90 ||
+        p.longitude < -180 ||
+        p.longitude > 180 ||
+        p.elevationMdpl < -100 ||
+        p.elevationMdpl > 9000)) {
+      return const ValidationResult(
+        status: ValidationStatus.rejected,
+        reason: 'Koordinat atau elevasi GPS tidak valid / di luar batas wajar.',
+        pointsAwarded: 0,
+        unlockSticker: false,
+        verifiedCheckpointIds: [],
+      );
+    }
+
     if (points.length < 2) {
       return const ValidationResult(
         status: ValidationStatus.rejected,
