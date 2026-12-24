@@ -117,9 +117,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 trailing: sel
                     ? const Icon(Icons.check_circle, color: DesignColors.summit)
                     : null,
-                onTap: () {
-                  setState(() => widget.state.switchUser(u));
-                  Navigator.pop(context);
+                onTap: () async {
+                  await widget.state.switchUser(u);
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                  }
                 },
               );
             }),
@@ -138,14 +140,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final allMountains = widget.state.mountains;
-    final filteredMountains = allMountains.where((m) {
-      final matchesQuery = _searchQuery.trim().isEmpty ||
-          m.name.toLowerCase().contains(_searchQuery.toLowerCase());
-      return matchesQuery && _matchesFilter(m);
-    }).toList();
+    return AnimatedBuilder(
+      animation: widget.state,
+      builder: (context, _) {
+        final allMountains = widget.state.mountains;
+        final filteredMountains = allMountains.where((m) {
+          final matchesQuery = _searchQuery.trim().isEmpty ||
+              m.name.toLowerCase().contains(_searchQuery.toLowerCase());
+          return matchesQuery && _matchesFilter(m);
+        }).toList();
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: const Color(0xFF0B0E11),
       body: Stack(
         children: [
@@ -309,32 +314,49 @@ class _HomeScreenState extends State<HomeScreen> {
                             state: widget.state,
                           ),
                         ),
-                        child: Container(
-                          height: 230,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(26),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.10),
-                            ),
-                            image: DecorationImage(
-                              image: NetworkImage(_mountainPhotoUrl(mountain)),
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(26),
                           child: Container(
+                            height: 230,
                             decoration: BoxDecoration(
+                              color: DesignColors.surface,
                               borderRadius: BorderRadius.circular(26),
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.black.withValues(alpha: 0.15),
-                                  Colors.black.withValues(alpha: 0.20),
-                                  Colors.black.withValues(alpha: 0.78),
-                                ],
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.10),
                               ),
                             ),
-                            padding: const EdgeInsets.all(18),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.network(
+                                  _mountainPhotoUrl(mountain),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          DesignColors.elevated,
+                                          DesignColors.surface,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.black.withValues(alpha: 0.15),
+                                        Colors.black.withValues(alpha: 0.20),
+                                        Colors.black.withValues(alpha: 0.78),
+                                      ],
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(18),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -429,6 +451,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                 ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -505,6 +530,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    );
+      },
     );
   }
 }

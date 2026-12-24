@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kumendaki/data/seed_data.dart';
+import 'package:kumendaki/models/entities.dart';
 import 'package:kumendaki/models/enums.dart';
 import 'package:kumendaki/services/anti_cheat_validator.dart';
+import 'package:kumendaki/services/database_helper.dart';
 import 'package:kumendaki/services/rbac_service.dart';
 import 'package:kumendaki/services/safety_gate_service.dart';
 import 'package:kumendaki/services/sync_service.dart';
+import 'package:kumendaki/state/app_state.dart';
 
 void main() {
   group('Skenario Pengujian Proposal KUMENDAKI (U1–U4, U6)', () {
@@ -106,6 +109,122 @@ void main() {
       expect(syncService.getServerPointsForActivity('act_u6').length, 10);
       expect(validation.status, ValidationStatus.verified);
       expect(validation.unlockSticker, isTrue);
+    });
+  });
+
+  group('Validasi Edge Case & State Offline KUMENDAKI', () {
+    test('SafetyGate mengunci cuaca ekstrem dan memberi peringatan pada Waspada', () {
+      final prau = SeedData.mountains.firstWhere((m) => m.id == 'mtn_prau');
+      final badWeatherPrau = prau.copyWith(
+        weatherCondition: WeatherCondition.hujanPetir,
+      );
+      final badDecision = SafetyGateService.evaluate(
+        mountain: badWeatherPrau,
+        allMountains: SeedData.mountains,
+      );
+      expect(badDecision.isAllowed, isFalse);
+      expect(badDecision.hasWarning, isTrue);
+
+      final waspadaPrau = prau.copyWith(
+        volcanicStatus: VolcanicStatus.waspada,
+      );
+      final waspadaDecision = SafetyGateService.evaluate(
+        mountain: waspadaPrau,
+        allMountains: SeedData.mountains,
+      );
+      expect(waspadaDecision.isAllowed, isTrue);
+      expect(waspadaDecision.hasWarning, isTrue);
+    });
+
+    test('AntiCheatValidator menolak jejak kurang dari 2 titik dan pos terlewat', () {
+      final prauCps =
+          SeedData.checkpoints.where((c) => c.mountainId == 'mtn_prau').toList();
+
+      final tooFew = AntiCheatValidator.validate(
+        points: [SeedData.generateNormalPrauGpx('act_few').first],
+        mountainCheckpoints: prauCps,
+      );
+      expect(tooFew.status, ValidationStatus.rejected);
+      expect(tooFew.pointsAwarded, 0);
+
+      // Titik awal & akhir tanpa melewati pos tengah
+      final t0 = DateTime(2026, 8, 1, 6, 0);
+      final skipped = [
+        GpsPoint(
+          id: 'p1',
+          activityId: 'act_skip',
+          latitude: prauCps.first.latitude,
+          longitude: prauCps.first.longitude,
+          elevationMdpl: prauCps.first.elevationMdpl.toDouble(),
+          recordedAt: t0,
+        ),
+        GpsPoint(
+          id: 'p2',
+          activityId: 'act_skip',
+          latitude: prauCps.first.latitude + 0.001,
+          longitude: prauCps.first.longitude,
+          elevationMdpl: prauCps.first.elevationMdpl + 10,
+          recordedAt: t0.add(const Duration(minutes: 10)),
+        ),
+      ];
+      final skippedRes = AntiCheatValidator.validate(
+        points: skipped,
+        mountainCheckpoints: prauCps,
+      );
+      expect(skippedRes.status, ValidationStatus.rejected);
+      expect(skippedRes.unlockSticker, isFalse);
+    });
+
+    test('KumendakiState mengelola RBAC, audit log, sync, dan stiker paspor', () async {
+      final state = KumendakiState(db: DatabaseHelper.inMemory());
+      await state.init();
+      expect(state.isInitialized, isTrue);
+      expect(state.mountains, hasLength(SeedData.mountains.length));
+
+      final prau = state.getMountainById('mtn_prau');
+
+      // Pendaki ditolak update status (403)
+      final denied = await state.updateMountainStatus(
+        mountain: prau,
+        newStatus: VolcanicStatus.waspada,
+        newWeather: WeatherCondition.cerah,
+        referenceSource: 'Uji Pendaki',
+      );
+      expect(denied.statusCode, 403);
+      expect(state.auditLogs, isEmpty);
+
+      // Switch ke Admin dan update status -> berhasil & tercatat di audit log
+      final admin =
+          SeedData.demoUsers.firstWhere((u) => u.role == UserRole.admin);
+      await state.switchUser(admin);
+      final allowed = await state.updateMountainStatus(
+        mountain: prau,
+        newStatus: VolcanicStatus.waspada,
+        newWeather: WeatherCondition.berawan,
+        referenceSource: 'PVMBG Simulasi',
+      );
+      expect(allowed.statusCode, 200);
+      expect(state.auditLogs, hasLength(1));
+      expect(
+        state.getMountainById('mtn_prau').volcanicStatus,
+        VolcanicStatus.waspada,
+      );
+
+      // Selesaikan pendakian valid -> membuka stiker & menambah poin
+      const actId = 'act_state_ok';
+      final gpx = SeedData.generateNormalPrauGpx(actId);
+      for (final pt in gpx) {
+        await state.recordOfflineGpsPoint(pt);
+      }
+      final (validation, syncReport) = await state.finishAndValidateHike(
+        activityId: actId,
+        mountain: state.getMountainById('mtn_prau'),
+        startedAt: gpx.first.recordedAt,
+      );
+      expect(validation.status, ValidationStatus.verified);
+      expect(syncReport.totalUploaded, 10);
+      expect(state.stickers.any((s) => s.mountainId == 'mtn_prau'), isTrue);
+      expect(state.totalPoints, 250);
     });
   });
 }

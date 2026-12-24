@@ -6,14 +6,26 @@ import '../data/seed_data.dart';
 import '../models/entities.dart';
 
 /// Penyimpanan Luring SQLite (Offline-First) dengan Penulisan Transaksional per Titik GPS
-/// serta fallback in-memory saat dijalankan di Web (kIsWeb).
+/// serta fallback in-memory saat dijalankan di Web (kIsWeb), Desktop, atau mode uji.
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._internal();
-  DatabaseHelper._internal();
+  DatabaseHelper._internal() : _forceInMemory = false;
 
+  /// Konstruktor in-memory untuk pengujian unit/widget tanpa ketergantungan SQLite native.
+  @visibleForTesting
+  DatabaseHelper.inMemory() : _forceInMemory = true;
+
+  final bool _forceInMemory;
   Database? _db;
 
-  // Penyimpanan in-memory khusus mode Web (kIsWeb)
+  bool get _useInMemory {
+    if (kIsWeb || _forceInMemory) return true;
+    return defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+  }
+
+  // Penyimpanan in-memory untuk Web/Desktop/Testing
   final List<Mountain> _memMountains = List<Mountain>.from(SeedData.mountains);
   final List<Checkpoint> _memCheckpoints =
       List<Checkpoint>.from(SeedData.checkpoints);
@@ -23,8 +35,8 @@ class DatabaseHelper {
   final List<SafetyAuditLog> _memAuditLogs = [];
 
   Future<Database> get database async {
-    if (kIsWeb) {
-      throw UnsupportedError('Database SQLite tidak digunakan pada mode Web.');
+    if (_useInMemory) {
+      throw UnsupportedError('Database SQLite tidak digunakan pada mode in-memory.');
     }
     if (_db != null) return _db!;
     _db = await _initDb();
@@ -136,7 +148,7 @@ class DatabaseHelper {
   }
 
   Future<List<Mountain>> getMountains() async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       return List<Mountain>.from(_memMountains);
     }
     final db = await database;
@@ -145,7 +157,7 @@ class DatabaseHelper {
   }
 
   Future<void> updateMountain(Mountain mountain) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       final idx = _memMountains.indexWhere((m) => m.id == mountain.id);
       if (idx != -1) {
         _memMountains[idx] = mountain;
@@ -164,7 +176,7 @@ class DatabaseHelper {
   }
 
   Future<List<Checkpoint>> getCheckpointsForMountain(String mountainId) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       final list = _memCheckpoints
           .where((cp) => cp.mountainId == mountainId)
           .toList()
@@ -183,7 +195,7 @@ class DatabaseHelper {
 
   /// Penulisan transaksional per titik GPS agar bertahan saat aplikasi ditutup paksa (N3 / U6)
   Future<void> insertGpsPointTransactional(GpsPoint point) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       final list = _memGpsPoints.putIfAbsent(point.activityId, () => []);
       final existingIdx = list.indexWhere((p) => p.id == point.id);
       if (existingIdx != -1) {
@@ -204,7 +216,7 @@ class DatabaseHelper {
   }
 
   Future<List<GpsPoint>> getGpsPoints(String activityId) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       final list = List<GpsPoint>.from(_memGpsPoints[activityId] ?? const [])
         ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
       return list;
@@ -220,7 +232,7 @@ class DatabaseHelper {
   }
 
   Future<void> markPointsSynced(String activityId) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       final list = _memGpsPoints[activityId];
       if (list != null) {
         for (var i = 0; i < list.length; i++) {
@@ -239,7 +251,7 @@ class DatabaseHelper {
   }
 
   Future<void> saveHikeActivity(HikeActivity activity) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       _memActivities[activity.id] = activity;
       return;
     }
@@ -252,7 +264,7 @@ class DatabaseHelper {
   }
 
   Future<List<UserPassportSticker>> getStickers(String userId) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       return _memStickers.where((s) => s.userId == userId).toList();
     }
     final db = await database;
@@ -265,7 +277,7 @@ class DatabaseHelper {
   }
 
   Future<void> upsertSticker(UserPassportSticker sticker) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       final idx = _memStickers.indexWhere((s) => s.id == sticker.id);
       if (idx != -1) {
         _memStickers[idx] = sticker;
@@ -284,7 +296,7 @@ class DatabaseHelper {
 
   /// SAFETY_AUDIT_LOGS bersifat append-only (tidak menyediakan metode delete)
   Future<void> insertAuditLog(SafetyAuditLog log) async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       _memAuditLogs.insert(0, log);
       return;
     }
@@ -293,7 +305,7 @@ class DatabaseHelper {
   }
 
   Future<List<SafetyAuditLog>> getAuditLogs() async {
-    if (kIsWeb) {
+    if (_useInMemory) {
       return List<SafetyAuditLog>.from(_memAuditLogs);
     }
     final db = await database;

@@ -10,8 +10,12 @@ import '../services/sync_service.dart';
 
 /// State Manager terpadu aplikasi KUMENDAKI (terhubung ke SQLite lokal)
 class KumendakiState extends ChangeNotifier {
-  final DatabaseHelper _db = DatabaseHelper.instance;
-  final SyncService syncService = SyncService();
+  final DatabaseHelper _db;
+  final SyncService syncService;
+
+  KumendakiState({DatabaseHelper? db, SyncService? syncService})
+      : _db = db ?? DatabaseHelper.instance,
+        syncService = syncService ?? SyncService();
 
   AppUser currentUser = SeedData.demoUsers.first; // Default: Pendaki
   List<Mountain> mountains = [];

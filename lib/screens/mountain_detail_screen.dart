@@ -319,7 +319,7 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                 // 2x2 Metrics Grid
                 Row(
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: _MetricCard(
                         label: 'One-Way Distance',
                         value: '5.6 km',

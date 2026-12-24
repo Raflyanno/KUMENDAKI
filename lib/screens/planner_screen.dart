@@ -246,86 +246,105 @@ class _PlannerScreenState extends State<PlannerScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
         // Hero Trip Card
-        Container(
-          height: 150,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DesignColors.borderStrong),
-            image: const DecorationImage(
-              image: NetworkImage(
-                'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1000&q=80',
-              ),
-              fit: BoxFit.cover,
-            ),
-          ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            height: 150,
             decoration: BoxDecoration(
+              color: DesignColors.surface,
               borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.25),
-                  Colors.black.withValues(alpha: 0.85),
-                ],
-              ),
+              border: Border.all(color: DesignColors.borderStrong),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: DesignColors.borderStrong),
-                      ),
-                      child: const Text(
-                        'Aug 14 – 16, 2026',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
+                Image.network(
+                  'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1000&q=80',
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          DesignColors.elevated,
+                          DesignColors.surface,
+                        ],
                       ),
                     ),
-                    const Text(
-                      'In 12 days',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: DesignColors.summit,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      mountain.name,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.25),
+                        Colors.black.withValues(alpha: 0.85),
+                      ],
                     ),
-                    Text(
-                      '${mountain.region} • 4 Hikers • ${mountain.elevationMdpl} MASL',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: DesignColors.zinc400,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.45),
+                              borderRadius: BorderRadius.circular(999),
+                              border:
+                                  Border.all(color: DesignColors.borderStrong),
+                            ),
+                            child: const Text(
+                              'Aug 14 – 16, 2026',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const Text(
+                            'In 12 days',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: DesignColors.summit,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            mountain.name,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            '${mountain.region} • 4 Hikers • ${mountain.elevationMdpl} MASL',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: DesignColors.zinc400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -341,10 +360,10 @@ class _PlannerScreenState extends State<PlannerScreen> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: DesignColors.borderStrong),
           ),
-          child: Column(
+          child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
@@ -364,15 +383,15 @@ class _PlannerScreenState extends State<PlannerScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Row(
                 children: [
                   _TeamAvatar(initials: 'RA', role: 'Leader', active: true),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   _TeamAvatar(initials: 'DR', role: 'Nav'),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   _TeamAvatar(initials: 'FA', role: 'Medic'),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   _TeamAvatar(initials: 'KP', role: 'Sweep'),
                 ],
               ),
