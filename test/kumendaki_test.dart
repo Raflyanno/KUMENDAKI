@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:kumendaki/data/seed_data.dart';
 import 'package:kumendaki/models/entities.dart';
 import 'package:kumendaki/models/enums.dart';
 import 'package:kumendaki/services/anti_cheat_validator.dart';
+import 'package:kumendaki/services/bmkg_weather_service.dart';
 import 'package:kumendaki/services/database_helper.dart';
 import 'package:kumendaki/services/location_service.dart';
 import 'package:kumendaki/services/rbac_service.dart';
@@ -270,6 +275,49 @@ void main() {
       );
       expect(converted.isMocked, isTrue);
       expect(converted.elevationMdpl, 2565);
+    });
+
+    test('BmkgWeatherService memetakan JSON prakiraan BMKG dan memperbarui KumendakiState',
+        () async {
+      final mockClient = MockClient((request) async {
+        expect(request.url.host, 'api.bmkg.go.id');
+        return http.Response(
+          jsonEncode({
+            'data': [
+              {
+                'lokasi': {
+                  'desa': 'Patakbanteng',
+                  'kecamatan': 'Kejajar',
+                },
+                'cuaca': [
+                  [
+                    {
+                      'weather': 95,
+                      'weather_desc': 'Hujan Petir',
+                      't': 14.0,
+                      'hu': 92,
+                    },
+                  ],
+                ],
+              },
+            ],
+          }),
+          200,
+        );
+      });
+
+      final weatherService = BmkgWeatherService(client: mockClient);
+      final state = KumendakiState(
+        db: DatabaseHelper.inMemory(),
+        weatherService: weatherService,
+      );
+      await state.init();
+
+      final result = await state.refreshRemoteData();
+      expect(result.weatherUpdated, 6);
+      final prau = state.getMountainById('mtn_prau');
+      expect(prau.weatherCondition, WeatherCondition.hujanPetir);
+      expect(prau.referenceSource, contains('BMKG Open Data'));
     });
   });
 }

@@ -194,6 +194,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             Row(
                               children: [
                                 _GlassIconButton(
+                                  icon: widget.state.isRefreshingRemote
+                                      ? Icons.hourglass_top_rounded
+                                      : Icons.cloud_sync_outlined,
+                                  onTap: widget.state.isRefreshingRemote
+                                      ? () {}
+                                      : () async {
+                                          final res = await widget.state
+                                              .refreshRemoteData();
+                                          if (!context.mounted) return;
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(res.message),
+                                            ),
+                                          );
+                                        },
+                                ),
+                                const SizedBox(width: 8),
+                                _GlassIconButton(
                                   icon: _showSearch
                                       ? Icons.close_rounded
                                       : Icons.tune_rounded,
