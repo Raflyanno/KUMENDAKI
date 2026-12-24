@@ -30,6 +30,17 @@ class AntiCheatValidator {
     required List<GpsPoint> points,
     required List<Checkpoint> mountainCheckpoints,
   }) {
+    if (points.any((p) => p.isMocked)) {
+      return const ValidationResult(
+        status: ValidationStatus.rejected,
+        reason:
+            'Terdeteksi lokasi palsu (Mock Location / Fake GPS) dari sistem perangkat. Poin 0 & stiker dikunci.',
+        pointsAwarded: 0,
+        unlockSticker: false,
+        verifiedCheckpointIds: [],
+      );
+    }
+
     if (points.length < 2) {
       return const ValidationResult(
         status: ValidationStatus.rejected,

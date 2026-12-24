@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:kumendaki/data/seed_data.dart';
 import 'package:kumendaki/models/entities.dart';
 import 'package:kumendaki/models/enums.dart';
 import 'package:kumendaki/services/anti_cheat_validator.dart';
 import 'package:kumendaki/services/database_helper.dart';
+import 'package:kumendaki/services/location_service.dart';
 import 'package:kumendaki/services/rbac_service.dart';
 import 'package:kumendaki/services/safety_gate_service.dart';
 import 'package:kumendaki/services/sync_service.dart';
@@ -225,6 +227,49 @@ void main() {
       expect(syncReport.totalUploaded, 10);
       expect(state.stickers.any((s) => s.mountainId == 'mtn_prau'), isTrue);
       expect(state.totalPoints, 250);
+    });
+
+    test('AntiCheatValidator menolak GPS perangkat dengan flag isMocked=true', () {
+      final prauCps =
+          SeedData.checkpoints.where((c) => c.mountainId == 'mtn_prau').toList();
+      final mockedPoints = SeedData.generateNormalPrauGpx('act_mocked')
+          .map((p) => p.copyWith(isMocked: true))
+          .toList();
+
+      final result = AntiCheatValidator.validate(
+        points: mockedPoints,
+        mountainCheckpoints: prauCps,
+      );
+
+      expect(result.status, ValidationStatus.rejected);
+      expect(result.pointsAwarded, 0);
+      expect(result.unlockSticker, isFalse);
+      expect(result.reason, contains('Mock Location'));
+
+      // Verifikasi round-trip serialisasi isMocked & konversi Position
+      final map = mockedPoints.first.toMap();
+      expect(map['is_mocked'], 1);
+      expect(GpsPoint.fromMap(map).isMocked, isTrue);
+
+      final pos = Position(
+        longitude: 109.922,
+        latitude: -7.213,
+        timestamp: DateTime(2026, 8, 1, 7, 0),
+        accuracy: 5,
+        altitude: 2565,
+        altitudeAccuracy: 3,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 1.2,
+        speedAccuracy: 0.5,
+        isMocked: true,
+      );
+      final converted = LocationService.toGpsPoint(
+        position: pos,
+        activityId: 'act_pos',
+      );
+      expect(converted.isMocked, isTrue);
+      expect(converted.elevationMdpl, 2565);
     });
   });
 }

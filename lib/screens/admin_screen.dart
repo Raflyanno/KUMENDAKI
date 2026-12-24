@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../models/enums.dart';
 import '../state/app_state.dart';
-import '../theme/kumendaki_theme.dart';
+import '../theme/design_system_theme.dart';
 
 /// Panel Pengelola (F4) + Uji Kontrol Akses RBAC (N1 / U4) + SAFETY_AUDIT_LOGS
 class AdminScreen extends StatefulWidget {
@@ -51,10 +51,15 @@ class _AdminScreenState extends State<AdminScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: res.isSuccess
-            ? const Color(0xFF284B3E)
-            : KumendakiColors.statusDanger,
-        content: Text('[${res.statusCode}] ${res.message}'),
+        backgroundColor:
+            res.isSuccess ? DesignColors.summit : DesignColors.hazard,
+        content: Text(
+          '[${res.statusCode}] ${res.message}',
+          style: TextStyle(
+            color: res.isSuccess ? DesignColors.canvas : Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
@@ -67,7 +72,7 @@ class _AdminScreenState extends State<AdminScreen> {
         final isAdmin = widget.state.currentUser.role == UserRole.admin;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF6F4EE),
+          backgroundColor: DesignColors.canvas,
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
@@ -76,7 +81,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 Row(
                   children: [
                     Material(
-                      color: Colors.white,
+                      color: DesignColors.surface,
                       borderRadius: BorderRadius.circular(12),
                       child: InkWell(
                         onTap: () => Navigator.pop(context),
@@ -87,12 +92,12 @@ class _AdminScreenState extends State<AdminScreen> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             border:
-                                Border.all(color: const Color(0xFFDFD9CE)),
+                                Border.all(color: DesignColors.borderStrong),
                           ),
                           child: const Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 18,
-                            color: Color(0xFF141A18),
+                            color: DesignColors.alpine,
                           ),
                         ),
                       ),
@@ -107,7 +112,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF141A18),
+                              color: DesignColors.alpine,
                               letterSpacing: -0.4,
                             ),
                           ),
@@ -116,7 +121,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             style: TextStyle(
                               fontFamily: 'monospace',
                               fontSize: 11,
-                              color: Color(0xFF5C6662),
+                              color: DesignColors.zinc400,
                             ),
                           ),
                         ],
@@ -130,14 +135,16 @@ class _AdminScreenState extends State<AdminScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: isAdmin
-                        ? const Color(0xFFE3ECE6)
-                        : const Color(0xFFFDF1DE),
+                    color: (isAdmin
+                            ? DesignColors.summit
+                            : DesignColors.caution)
+                        .withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isAdmin
-                          ? const Color(0xFF284B3E)
-                          : KumendakiColors.statusWarning,
+                      color: (isAdmin
+                              ? DesignColors.summit
+                              : DesignColors.caution)
+                          .withValues(alpha: 0.45),
                     ),
                   ),
                   child: Row(
@@ -149,8 +156,8 @@ class _AdminScreenState extends State<AdminScreen> {
                             : Icons.shield_outlined,
                         size: 20,
                         color: isAdmin
-                            ? const Color(0xFF284B3E)
-                            : const Color(0xFF8A4B05),
+                            ? DesignColors.summit
+                            : DesignColors.caution,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -160,7 +167,7 @@ class _AdminScreenState extends State<AdminScreen> {
                               : 'Peran saat ini: ${widget.state.currentUser.displayName}. Mencoba menyimpan akan menguji skenario U4 (HTTP 403 Forbidden).',
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF141A18),
+                            color: DesignColors.alpine,
                             height: 1.4,
                           ),
                         ),
@@ -174,30 +181,44 @@ class _AdminScreenState extends State<AdminScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: DesignColors.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFDFD9CE)),
+                    border: Border.all(color: DesignColors.borderStrong),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       DropdownButtonFormField<String>(
                         initialValue: _selectedMountainId,
+                        isExpanded: true,
+                        dropdownColor: DesignColors.elevated,
+                        style: const TextStyle(color: DesignColors.alpine),
                         decoration: InputDecoration(
                           labelText: 'Pilih Gunung',
+                          labelStyle:
+                              const TextStyle(color: DesignColors.zinc400),
                           filled: true,
-                          fillColor: const Color(0xFFF6F4EE),
+                          fillColor: DesignColors.elevated,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFDFD9CE)),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
                           ),
                         ),
                         items: widget.state.mountains
                             .map((m) => DropdownMenuItem(
                                   value: m.id,
                                   child: Text(
-                                      '${m.name} (${m.volcanicStatus.label})'),
+                                    '${m.name} (${m.volcanicStatus.label})',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ))
                             .toList(),
                         onChanged: (v) =>
@@ -206,19 +227,36 @@ class _AdminScreenState extends State<AdminScreen> {
                       const SizedBox(height: 12),
                       DropdownButtonFormField<VolcanicStatus>(
                         initialValue: _newStatus,
+                        isExpanded: true,
+                        dropdownColor: DesignColors.elevated,
+                        style: const TextStyle(color: DesignColors.alpine),
                         decoration: InputDecoration(
                           labelText: 'Status Vulkanik Baru (PVMBG)',
+                          labelStyle:
+                              const TextStyle(color: DesignColors.zinc400),
                           filled: true,
-                          fillColor: const Color(0xFFF6F4EE),
+                          fillColor: DesignColors.elevated,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFDFD9CE)),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
                           ),
                         ),
                         items: VolcanicStatus.values
-                            .map((s) =>
-                                DropdownMenuItem(value: s, child: Text(s.label)))
+                            .map((s) => DropdownMenuItem(
+                                  value: s,
+                                  child: Text(
+                                    s.label,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ))
                             .toList(),
                         onChanged: (v) {
                           if (v != null) setState(() => _newStatus = v);
@@ -227,14 +265,26 @@ class _AdminScreenState extends State<AdminScreen> {
                       const SizedBox(height: 12),
                       DropdownButtonFormField<WeatherCondition>(
                         initialValue: _newWeather,
+                        isExpanded: true,
+                        dropdownColor: DesignColors.elevated,
+                        style: const TextStyle(color: DesignColors.alpine),
                         decoration: InputDecoration(
                           labelText: 'Cuaca Desa Basecamp (Simulasi BMKG)',
+                          labelStyle:
+                              const TextStyle(color: DesignColors.zinc400),
                           filled: true,
-                          fillColor: const Color(0xFFF6F4EE),
+                          fillColor: DesignColors.elevated,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFDFD9CE)),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
                           ),
                         ),
                         items: WeatherCondition.values
@@ -248,14 +298,24 @@ class _AdminScreenState extends State<AdminScreen> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: _refController,
+                        style: const TextStyle(color: DesignColors.alpine),
                         decoration: InputDecoration(
                           labelText: 'Sumber Rujukan Resmi (Wajib)',
+                          labelStyle:
+                              const TextStyle(color: DesignColors.zinc400),
                           filled: true,
-                          fillColor: const Color(0xFFF6F4EE),
+                          fillColor: DesignColors.elevated,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFDFD9CE)),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: DesignColors.borderStrong,
+                            ),
                           ),
                         ),
                       ),
@@ -264,8 +324,8 @@ class _AdminScreenState extends State<AdminScreen> {
                         height: 50,
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: KumendakiColors.beaconOrange,
-                            foregroundColor: Colors.white,
+                            backgroundColor: DesignColors.summit,
+                            foregroundColor: DesignColors.canvas,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -296,7 +356,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF141A18),
+                        color: DesignColors.alpine,
                       ),
                     ),
                     Text(
@@ -305,7 +365,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         fontFamily: 'monospace',
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF5C6662),
+                        color: DesignColors.zinc400,
                       ),
                     ),
                   ],
@@ -315,13 +375,13 @@ class _AdminScreenState extends State<AdminScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: DesignColors.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFDFD9CE)),
+                      border: Border.all(color: DesignColors.borderStrong),
                     ),
                     child: const Text(
                       'Belum ada riwayat perubahan status.',
-                      style: TextStyle(color: Color(0xFF5C6662)),
+                      style: TextStyle(color: DesignColors.zinc400),
                     ),
                   )
                 else
@@ -332,9 +392,9 @@ class _AdminScreenState extends State<AdminScreen> {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: DesignColors.surface,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFDFD9CE)),
+                        border: Border.all(color: DesignColors.borderStrong),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,13 +403,14 @@ class _AdminScreenState extends State<AdminScreen> {
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE3ECE6),
+                              color:
+                                  DesignColors.summit.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Icon(
                               Icons.history_edu,
                               size: 18,
-                              color: Color(0xFF284B3E),
+                              color: DesignColors.summit,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -362,7 +423,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   style: const TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF141A18),
+                                    color: DesignColors.alpine,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
@@ -371,7 +432,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   style: const TextStyle(
                                     fontFamily: 'monospace',
                                     fontSize: 11,
-                                    color: Color(0xFF5C6662),
+                                    color: DesignColors.zinc400,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -379,7 +440,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                   'Rujukan: ${log.referenceSource}',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF5C6662),
+                                    color: DesignColors.zinc400,
                                   ),
                                 ),
                               ],

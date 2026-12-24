@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/entities.dart';
 import '../state/app_state.dart';
-import '../theme/kumendaki_theme.dart';
+import '../theme/design_system_theme.dart';
 
 /// Layar 11 (Figma: 11_Offline_Maps_&_Sync_Queue):
 /// Peta Offline, Manajemen Paket Gunung, & Antrean Sinkronisasi Data
@@ -16,7 +16,7 @@ class OfflineSyncScreen extends StatefulWidget {
 }
 
 class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
-  final Set<String> _downloadedIds = {'prau', 'sindoro', 'slamet'};
+  final Set<String> _downloadedIds = {'mtn_prau', 'mtn_sindoro', 'mtn_slamet'};
   bool _pendingSynced = false;
 
   double _packageSizeMb(Mountain m) {
@@ -39,7 +39,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
         const totalQuotaMb = 256.0;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF6F4EE),
+          backgroundColor: DesignColors.canvas,
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
@@ -48,7 +48,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                 Row(
                   children: [
                     Material(
-                      color: Colors.white,
+                      color: DesignColors.surface,
                       borderRadius: BorderRadius.circular(12),
                       child: InkWell(
                         onTap: () => Navigator.pop(context),
@@ -59,12 +59,12 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             border:
-                                Border.all(color: const Color(0xFFDFD9CE)),
+                                Border.all(color: DesignColors.borderStrong),
                           ),
                           child: const Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 18,
-                            color: Color(0xFF141A18),
+                            color: DesignColors.alpine,
                           ),
                         ),
                       ),
@@ -76,7 +76,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF141A18),
+                          color: DesignColors.alpine,
                           letterSpacing: -0.4,
                         ),
                       ),
@@ -85,12 +85,13 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Auto-Sync Status Card (#16302B)
+                // Auto-Sync Status Card
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: KumendakiColors.deepPine,
+                    color: DesignColors.surface,
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: DesignColors.borderStrong),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,12 +102,12 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                             width: 40,
                             height: 40,
                             decoration: const BoxDecoration(
-                              color: KumendakiColors.phosphorusLime,
+                              color: DesignColors.summit,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.cloud_sync_outlined,
-                              color: Color(0xFF0B0E0D),
+                              color: DesignColors.canvas,
                               size: 20,
                             ),
                           ),
@@ -122,7 +123,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                   style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: DesignColors.alpine,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -132,7 +133,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                       : 'Log GPS & stiker siap disinkronkan ke server',
                                   style: const TextStyle(
                                     fontSize: 13,
-                                    color: Color(0xFFC9D1CD),
+                                    color: DesignColors.zinc400,
                                   ),
                                 ),
                               ],
@@ -144,19 +145,20 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: DesignColors.elevated,
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: DesignColors.hairline),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Stiker Paspor: ${widget.state.stickers.length} / 6 Gunung',
+                              'Stiker Paspor: ${widget.state.stickers.length} / ${mountains.length} Gunung',
                               style: const TextStyle(
                                 fontFamily: 'monospace',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: DesignColors.alpine,
                               ),
                             ),
                             Container(
@@ -165,7 +167,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: KumendakiColors.phosphorusLime,
+                                color: DesignColors.summit,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -174,7 +176,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                   fontFamily: 'monospace',
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0B0E0D),
+                                  color: DesignColors.canvas,
                                 ),
                               ),
                             ),
@@ -197,8 +199,8 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                             );
                           },
                           style: FilledButton.styleFrom(
-                            backgroundColor: KumendakiColors.beaconOrange,
-                            foregroundColor: Colors.white,
+                            backgroundColor: DesignColors.summit,
+                            foregroundColor: DesignColors.canvas,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -211,7 +213,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                 : 'Sinkronkan Sekarang',
                             style: const TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -222,7 +224,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                         style: TextStyle(
                           fontFamily: 'monospace',
                           fontSize: 9.5,
-                          color: Color(0xFF8A9590),
+                          color: DesignColors.zinc400,
                           letterSpacing: 0.38,
                         ),
                       ),
@@ -235,9 +237,9 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: DesignColors.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFDFD9CE)),
+                    border: Border.all(color: DesignColors.borderStrong),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +252,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF141A18),
+                              color: DesignColors.alpine,
                             ),
                           ),
                           Text(
@@ -259,7 +261,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                               fontFamily: 'monospace',
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF141A18),
+                              color: DesignColors.alpine,
                             ),
                           ),
                         ],
@@ -270,8 +272,8 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                         child: LinearProgressIndicator(
                           value: (usedMb / totalQuotaMb).clamp(0.0, 1.0),
                           minHeight: 10,
-                          backgroundColor: const Color(0xFFECE7DC),
-                          color: KumendakiColors.deepPine,
+                          backgroundColor: DesignColors.elevated,
+                          color: DesignColors.summit,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -279,7 +281,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                         '${downloaded.length} paket peta topografi, jalur GPX & panduan P3K tersimpan di perangkat.',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF5C6662),
+                          color: DesignColors.zinc400,
                         ),
                       ),
                     ],
@@ -296,7 +298,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF141A18),
+                        color: DesignColors.alpine,
                       ),
                     ),
                     Text(
@@ -305,7 +307,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                         fontFamily: 'monospace',
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF5C6662),
+                        color: DesignColors.zinc400,
                       ),
                     ),
                   ],
@@ -320,9 +322,9 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: DesignColors.surface,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFDFD9CE)),
+                      border: Border.all(color: DesignColors.borderStrong),
                     ),
                     child: Row(
                       children: [
@@ -330,8 +332,9 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                           width: 52,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: KumendakiColors.deepPine,
+                            color: DesignColors.elevated,
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: DesignColors.hairline),
                           ),
                           alignment: Alignment.center,
                           child: Text(
@@ -349,7 +352,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF141A18),
+                                  color: DesignColors.alpine,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -357,7 +360,7 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                 'Peta Topografi + Jalur GPX + P3K',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF5C6662),
+                                  color: DesignColors.zinc400,
                                 ),
                               ),
                               const SizedBox(height: 5),
@@ -368,8 +371,9 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: isSaved
-                                      ? const Color(0xFFE3ECE6)
-                                      : const Color(0xFFECE7DC),
+                                      ? DesignColors.summit
+                                          .withValues(alpha: 0.16)
+                                      : DesignColors.elevated,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
@@ -381,8 +385,8 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
                                     color: isSaved
-                                        ? const Color(0xFF284B3E)
-                                        : const Color(0xFF5C6662),
+                                        ? DesignColors.summit
+                                        : DesignColors.zinc400,
                                   ),
                                 ),
                               ),
@@ -396,8 +400,8 @@ class _OfflineSyncScreenState extends State<OfflineSyncScreen> {
                                 ? Icons.delete_outline_rounded
                                 : Icons.download_for_offline_outlined,
                             color: isSaved
-                                ? const Color(0xFF5C6662)
-                                : KumendakiColors.beaconOrange,
+                                ? DesignColors.zinc400
+                                : DesignColors.summit,
                           ),
                           onPressed: () {
                             setState(() {

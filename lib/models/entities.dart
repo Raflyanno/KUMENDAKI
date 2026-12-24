@@ -172,26 +172,29 @@ class GpsPoint {
   final double elevationMdpl;
   final DateTime recordedAt;
   final bool isSynced;
+  final bool isMocked;
 
-GpsPoint copyWith({
-  String? id,
-  String? activityId,
-  double? latitude,
-  double? longitude,
-  double? elevationMdpl,
-  DateTime? recordedAt,
-  bool? isSynced,
-}) {
-  return GpsPoint(
-    id: id ?? this.id,
-    activityId: activityId ?? this.activityId,
-    latitude: latitude ?? this.latitude,
-    longitude: longitude ?? this.longitude,
-    elevationMdpl: elevationMdpl ?? this.elevationMdpl,
-    recordedAt: recordedAt ?? this.recordedAt,
-    isSynced: isSynced ?? this.isSynced,
-  );
-}
+  GpsPoint copyWith({
+    String? id,
+    String? activityId,
+    double? latitude,
+    double? longitude,
+    double? elevationMdpl,
+    DateTime? recordedAt,
+    bool? isSynced,
+    bool? isMocked,
+  }) {
+    return GpsPoint(
+      id: id ?? this.id,
+      activityId: activityId ?? this.activityId,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      elevationMdpl: elevationMdpl ?? this.elevationMdpl,
+      recordedAt: recordedAt ?? this.recordedAt,
+      isSynced: isSynced ?? this.isSynced,
+      isMocked: isMocked ?? this.isMocked,
+    );
+  }
 
   const GpsPoint({
     required this.id,
@@ -201,6 +204,7 @@ GpsPoint copyWith({
     required this.elevationMdpl,
     required this.recordedAt,
     this.isSynced = false,
+    this.isMocked = false,
   });
 
   Map<String, dynamic> toMap() => {
@@ -211,6 +215,7 @@ GpsPoint copyWith({
         'elevation_mdpl': elevationMdpl,
         'recorded_at': recordedAt.toIso8601String(),
         'is_synced': isSynced ? 1 : 0,
+        'is_mocked': isMocked ? 1 : 0,
       };
 
   factory GpsPoint.fromMap(Map<String, dynamic> map) => GpsPoint(
@@ -221,6 +226,7 @@ GpsPoint copyWith({
         elevationMdpl: (map['elevation_mdpl'] as num).toDouble(),
         recordedAt: DateTime.parse(map['recorded_at'] as String),
         isSynced: (map['is_synced'] as int) == 1,
+        isMocked: (map['is_mocked'] as int?) == 1,
       );
 }
 

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../data/seed_data.dart';
 import '../models/entities.dart';
 import '../services/geo_utils.dart';
+import '../services/location_service.dart';
 import '../state/app_state.dart';
 import '../theme/design_system_theme.dart';
 import 'emergency_p3k_screen.dart';
@@ -23,10 +27,17 @@ class TrackingScreen extends StatefulWidget {
 }
 
 class _TrackingScreenState extends State<TrackingScreen> {
+  final LocationService _locationService = LocationService();
   late final String _activityId;
   late final DateTime _startedAt;
   bool _airplaneModeSim = true;
   bool _isPaused = false;
+  bool _isLiveGpsActive = false;
+  bool _isRequestingGps = false;
+  String? _gpsStatusError;
+  StreamSubscription<Position>? _gpsSub;
+  Timer? _elapsedTimer;
+  int _elapsedSeconds = 0;
   List<Checkpoint> _checkpoints = [];
   List<GpsPoint> _recordedPoints = [];
   final Set<String> _checkedInIds = {};
@@ -37,7 +48,110 @@ class _TrackingScreenState extends State<TrackingScreen> {
     super.initState();
     _startedAt = DateTime.now();
     _activityId = 'act_${_startedAt.millisecondsSinceEpoch}';
+    _elapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && !_isPaused) {
+        setState(() => _elapsedSeconds++);
+      }
+    });
     _initData();
+  }
+
+  @override
+  void dispose() {
+    _gpsSub?.cancel();
+    _elapsedTimer?.cancel();
+    super.dispose();
+  }
+
+  String get _elapsedFormatted {
+    final hours = (_elapsedSeconds ~/ 3600).toString().padLeft(2, '0');
+    final minutes = ((_elapsedSeconds % 3600) ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_elapsedSeconds % 60).toString().padLeft(2, '0');
+    return '$hours:$minutes:$seconds';
+  }
+
+  Future<void> _toggleLiveGps() async {
+    if (_isLiveGpsActive) {
+      await _gpsSub?.cancel();
+      _gpsSub = null;
+      if (mounted) {
+        setState(() => _isLiveGpsActive = false);
+      }
+      return;
+    }
+
+    setState(() {
+      _isRequestingGps = true;
+      _gpsStatusError = null;
+    });
+
+    final access = await _locationService.ensurePermission();
+    if (!access.isReady) {
+      if (mounted) {
+        setState(() {
+          _isRequestingGps = false;
+          _gpsStatusError = access.errorMessage;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: DesignColors.hazard,
+            content: Text(access.errorMessage ?? 'Akses GPS ditolak.'),
+          ),
+        );
+      }
+      return;
+    }
+
+    try {
+      final initialPos = await _locationService.getCurrentPosition();
+      final initialPoint = LocationService.toGpsPoint(
+        position: initialPos,
+        activityId: _activityId,
+      );
+      await _recordPointsBatch([initialPoint]);
+
+      _gpsSub = _locationService
+          .positionStream(distanceFilterMeters: 10)
+          .listen((pos) async {
+        if (_isPaused) return;
+        final pt = LocationService.toGpsPoint(
+          position: pos,
+          activityId: _activityId,
+        );
+        await _recordPointsBatch([pt]);
+      }, onError: (Object err) {
+        if (!mounted) return;
+        setState(() {
+          _isLiveGpsActive = false;
+          _gpsStatusError = 'Koneksi GPS terputus: $err';
+        });
+      });
+
+      if (mounted) {
+        setState(() {
+          _isLiveGpsActive = true;
+          _isRequestingGps = false;
+        });
+        if (initialPos.isMocked) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: DesignColors.hazard,
+              content: Text(
+                'Peringatan: Perangkat terdeteksi menggunakan Mock Location / Fake GPS.',
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isRequestingGps = false;
+          _isLiveGpsActive = false;
+          _gpsStatusError = 'Gagal mengunci sinyal GPS: $e';
+        });
+      }
+    }
   }
 
   Future<void> _initData() async {
@@ -236,9 +350,9 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
-                      '03:18:42',
-                      style: TextStyle(
+                    Text(
+                      _elapsedFormatted,
+                      style: const TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -461,6 +575,49 @@ class _TrackingScreenState extends State<TrackingScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _isLiveGpsActive
+                            ? DesignColors.hazard.withValues(alpha: 0.2)
+                            : DesignColors.summit.withValues(alpha: 0.18),
+                        foregroundColor: _isLiveGpsActive
+                            ? DesignColors.hazard
+                            : DesignColors.summit,
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                      ),
+                      onPressed: _isRequestingGps ? null : _toggleLiveGps,
+                      icon: Icon(
+                        _isLiveGpsActive
+                            ? Icons.gps_off_rounded
+                            : Icons.my_location_rounded,
+                        size: 16,
+                      ),
+                      label: Text(
+                        _isRequestingGps
+                            ? 'Mengunci GPS Perangkat...'
+                            : _isLiveGpsActive
+                                ? 'Hentikan GPS Nyata (Aktif)'
+                                : 'Aktifkan GPS Perangkat Nyata',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_gpsStatusError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _gpsStatusError!,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: DesignColors.hazard,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
@@ -685,10 +842,18 @@ class _TrackingScreenState extends State<TrackingScreen> {
                       ),
                     ),
                     onPressed: () {
+                      final lastPt = _recordedPoints.isNotEmpty
+                          ? _recordedPoints.last
+                          : null;
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const EmergencyP3kScreen(),
+                          builder: (_) => EmergencyP3kScreen(
+                            mountain: widget.mountain,
+                            currentLat: lastPt?.latitude,
+                            currentLon: lastPt?.longitude,
+                            currentElevation: _currentElevation,
+                          ),
                         ),
                       );
                     },
