@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/seed_data.dart';
 import '../models/entities.dart';
@@ -29,6 +30,149 @@ class EmergencyP3kScreen extends StatelessWidget {
     final min = minFloat.floor();
     final sec = ((minFloat - min) * 60).toStringAsFixed(1);
     return '$deg°${min.toString().padLeft(2, '0')}\'$sec"$dir';
+  }
+
+  Future<void> _launchEmergencyUri(
+    BuildContext context, {
+    required Uri uri,
+    required String fallbackCopyText,
+    required String fallbackMessage,
+  }) async {
+    try {
+      final launched = await launchUrl(uri);
+      if (launched || !context.mounted) return;
+    } catch (_) {
+      // Fallback to clipboard below when dialer/SMS is unavailable.
+    }
+    await Clipboard.setData(ClipboardData(text: fallbackCopyText));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(fallbackMessage)),
+    );
+  }
+
+  void _showSarActions(
+    BuildContext context, {
+    required String coordSummary,
+  }) {
+    final mountainName = mountain?.name ?? 'Lokasi Pendakian';
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF141A18),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'HUBUNGI TIM SAR / DARURAT',
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: KumendakiColors.statusDanger,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Pilih saluran panggilan atau SMS darurat dengan koordinat GPS.',
+                  style: TextStyle(fontSize: 14, color: Color(0xFFC9D1CD)),
+                ),
+                const SizedBox(height: 14),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: KumendakiColors.statusDanger,
+                    child: Icon(Icons.phone_in_talk_rounded, color: Colors.white),
+                  ),
+                  title: const Text(
+                    'Telepon BASARNAS (115)',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Panggilan langsung ke pusat pencarian & pertolongan',
+                    style: TextStyle(color: Color(0xFF8A9590), fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _launchEmergencyUri(
+                      context,
+                      uri: Uri(scheme: 'tel', path: '115'),
+                      fallbackCopyText: '115',
+                      fallbackMessage:
+                          'Nomor BASARNAS 115 disalin (perangkat tidak mendukung panggilan langsung).',
+                    );
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: KumendakiColors.beaconOrange,
+                    child: Icon(Icons.emergency_rounded, color: Colors.white),
+                  ),
+                  title: const Text(
+                    'Telepon Darurat Nasional (112)',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Bebas pulsa untuk keadaan darurat umum',
+                    style: TextStyle(color: Color(0xFF8A9590), fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _launchEmergencyUri(
+                      context,
+                      uri: Uri(scheme: 'tel', path: '112'),
+                      fallbackCopyText: '112',
+                      fallbackMessage:
+                          'Nomor Darurat 112 disalin (perangkat tidak mendukung panggilan langsung).',
+                    );
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFF26302C),
+                    child: Icon(Icons.sms_outlined, color: KumendakiColors.phosphorusLime),
+                  ),
+                  title: const Text(
+                    'Kirim SMS Koordinat ke 115',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    'Sertakan lokasi: $coordSummary',
+                    style: const TextStyle(color: Color(0xFF8A9590), fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    final smsBody =
+                        'DARURAT KUMENDAKI ($mountainName): Butuh evakuasi/bantuan di koordinat $coordSummary.';
+                    _launchEmergencyUri(
+                      context,
+                      uri: Uri(
+                        scheme: 'sms',
+                        path: '115',
+                        queryParameters: {'body': smsBody},
+                      ),
+                      fallbackCopyText: smsBody,
+                      fallbackMessage:
+                          'Pesan darurat & koordinat disalin ke clipboard.',
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -322,21 +466,40 @@ class EmergencyP3kScreen extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // SAR & HT Frequency Row
-                  const Row(
+                  Row(
                     children: [
                       Expanded(
                         child: _EmergencyContactCard(
                           icon: Icons.phone_in_talk_outlined,
                           label: 'BASARNAS / SAR',
                           value: '115 / 112',
+                          hint: 'Ketuk untuk hubungi',
+                          accentColor: KumendakiColors.statusDanger,
+                          onTap: () => _showSarActions(
+                            context,
+                            coordSummary: '$latText, $lonText ($elev mdpl)',
+                          ),
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _EmergencyContactCard(
                           icon: Icons.radio_outlined,
                           label: 'FREKUENSI HT',
                           value: '142.500 MHz',
+                          hint: 'Ketuk untuk salin',
+                          onTap: () {
+                            Clipboard.setData(
+                              const ClipboardData(text: '142.500 MHz'),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Frekuensi HT 142.500 MHz disalin ke clipboard.',
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -481,47 +644,85 @@ class _EmergencyContactCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
+  final String? hint;
+  final Color? accentColor;
+  final VoidCallback? onTap;
 
   const _EmergencyContactCard({
     required this.icon,
     required this.label,
     required this.value,
+    this.hint,
+    this.accentColor,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFF141A18),
+    return Material(
+      color: const Color(0xFF141A18),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF26302C)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: Colors.white),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 9.5,
-              color: Color(0xFF8A9590),
-              letterSpacing: 0.38,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: accentColor?.withValues(alpha: 0.45) ??
+                  const Color(0xFF26302C),
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(icon, size: 18, color: accentColor ?? Colors.white),
+                  if (onTap != null)
+                    const Icon(
+                      Icons.arrow_outward_rounded,
+                      size: 14,
+                      color: Color(0xFF8A9590),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 9.5,
+                  color: Color(0xFF8A9590),
+                  letterSpacing: 0.38,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              if (hint != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  hint!,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: accentColor ?? const Color(0xFF8A9590),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'state/app_state.dart';
 import 'theme/design_system_theme.dart';
 
@@ -22,7 +23,9 @@ class KumendakiApp extends StatelessWidget {
       title: 'KUMENDAKI',
       debugShowCheckedModeBanner: false,
       theme: DesignTheme.darkTheme,
-      home: HomeScreen(state: state),
+      home: state.onboardingCompleted
+          ? HomeScreen(state: state)
+          : OnboardingScreen(state: state),
     );
   }
 }

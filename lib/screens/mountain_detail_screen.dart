@@ -77,7 +77,7 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
     final selectedRoute = routes[_selectedRouteIdx % routes.length];
     final dotColor = _statusDotColor(m.volcanicStatus);
     final statusText = m.volcanicStatus == VolcanicStatus.aman
-        ? 'STATUS: Open'
+        ? 'STATUS: Buka'
         : 'STATUS: ${m.volcanicStatus.label}';
 
     final gate = SafetyGateService.evaluate(
@@ -251,12 +251,12 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                 ),
                 const SizedBox(height: 18),
 
-                // Official Trail Routes
+                // Jalur Pendakian Resmi
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Official Trail Routes',
+                      'Jalur Pendakian Resmi',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -264,7 +264,7 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                       ),
                     ),
                     Text(
-                      '${routes.length} Active Basecamps',
+                      '${routes.length} Basecamp Aktif',
                       style: const TextStyle(
                         fontSize: 11,
                         color: DesignColors.zinc400,
@@ -321,15 +321,15 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                   children: [
                     const Expanded(
                       child: _MetricCard(
-                        label: 'One-Way Distance',
+                        label: 'Jarak Sekali Jalan',
                         value: '5.6 km',
-                        subtitle: 'Basecamp to Summit',
+                        subtitle: 'Basecamp ke Puncak',
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _MetricCard(
-                        label: 'Elevation Gain',
+                        label: 'Kenaikan Elevasi',
                         value: '+${(m.elevationMdpl * 0.42).round()} m',
                         subtitle: 'Radius ${m.safeRadiusKm.toStringAsFixed(1)} km',
                       ),
@@ -341,21 +341,21 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                   children: [
                     const Expanded(
                       child: _MetricCard(
-                        label: 'Estimated Ascent',
-                        value: '6h 30m',
-                        subtitle: 'Moderate • Ridge',
+                        label: 'Estimasi Pendakian',
+                        value: '6j 30m',
+                        subtitle: 'Sedang • Punggungan',
                         subtitleColor: DesignColors.summit,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _MetricCard(
-                        label: 'Water Availability',
+                        label: 'Ketersediaan Air',
                         value: m.weatherCondition == WeatherCondition.cerah
-                            ? 'Low'
-                            : 'Moderate',
+                            ? 'Rendah'
+                            : 'Sedang',
                         valueColor: DesignColors.caution,
-                        subtitle: 'Carry 4L from Basecamp',
+                        subtitle: 'Bawa 4L dari Basecamp',
                       ),
                     ),
                   ],
@@ -380,7 +380,7 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Elevation Profile',
+                                'Profil Elevasi',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -388,7 +388,7 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                                 ),
                               ),
                               Text(
-                                '$selectedRoute Trail • Checkpoints',
+                                'Jalur $selectedRoute • Pos Pantau',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: DesignColors.zinc400,
@@ -575,7 +575,7 @@ class _MountainDetailScreenState extends State<MountainDetailScreen> {
                         ),
                       ),
                       Text(
-                        gate.isAllowed ? 'Dry' : 'Alert',
+                        gate.isAllowed ? 'Aman' : 'Waspada',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,

@@ -457,7 +457,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                     children: [
                       Text(
                         _recordedPoints.isEmpty
-                            ? 'Waiting GPX Lock...'
+                            ? 'Menunggu Kunci GPS...'
                             : '${_recordedPoints.last.latitude.toStringAsFixed(4)}° S • ${_recordedPoints.last.longitude.toStringAsFixed(4)}° E',
                         style: const TextStyle(
                           fontFamily: 'monospace',
@@ -466,7 +466,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                         ),
                       ),
                       const Text(
-                        'Summit',
+                        'Puncak',
                         style: TextStyle(
                           fontSize: 10.5,
                           color: DesignColors.zinc400,
@@ -487,16 +487,16 @@ class _TrackingScreenState extends State<TrackingScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _LiveMetric(
-                        label: 'Altitude',
+                        label: 'Ketinggian',
                         value: '${_currentElevation.toInt()} m',
                       ),
                       _LiveMetric(
-                        label: 'Vert Climbed',
+                        label: 'Elevasi Naik',
                         value: '+$vertClimbed m',
                         valueColor: DesignColors.summit,
                       ),
                       _LiveMetric(
-                        label: 'To Summit',
+                        label: 'Ke Puncak',
                         value: '${((1.0 - progress) * 4.8).toStringAsFixed(1)} km',
                       ),
                     ],

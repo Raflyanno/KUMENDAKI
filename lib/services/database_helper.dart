@@ -33,6 +33,7 @@ class DatabaseHelper {
   final Map<String, List<GpsPoint>> _memGpsPoints = {};
   final List<UserPassportSticker> _memStickers = [];
   final List<SafetyAuditLog> _memAuditLogs = [];
+  final Map<String, String> _memSettings = {};
 
   Future<Database> get database async {
     if (_useInMemory) {
@@ -49,12 +50,20 @@ class DatabaseHelper {
 
     return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute(
             'ALTER TABLE gps_points ADD COLUMN is_mocked INTEGER NOT NULL DEFAULT 0',
           );
+        }
+        if (oldVersion < 3) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS app_settings (
+              key TEXT PRIMARY KEY,
+              value TEXT NOT NULL
+            )
+          ''');
         }
       },
       onCreate: (db, version) async {
@@ -139,6 +148,13 @@ class DatabaseHelper {
             new_status TEXT NOT NULL,
             reference_source TEXT NOT NULL,
             changed_at TEXT NOT NULL
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE app_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
           )
         ''');
 
@@ -322,5 +338,36 @@ class DatabaseHelper {
       orderBy: 'changed_at DESC',
     );
     return rows.map(SafetyAuditLog.fromMap).toList();
+  }
+
+  Future<bool> getOnboardingCompleted() async {
+    if (_useInMemory) {
+      return _memSettings['onboarding_completed'] == 'true';
+    }
+    final db = await database;
+    final rows = await db.query(
+      'app_settings',
+      where: 'key = ?',
+      whereArgs: ['onboarding_completed'],
+      limit: 1,
+    );
+    if (rows.isEmpty) return false;
+    return rows.first['value'] == 'true';
+  }
+
+  Future<void> setOnboardingCompleted(bool completed) async {
+    if (_useInMemory) {
+      _memSettings['onboarding_completed'] = completed ? 'true' : 'false';
+      return;
+    }
+    final db = await database;
+    await db.insert(
+      'app_settings',
+      {
+        'key': 'onboarding_completed',
+        'value': completed ? 'true' : 'false',
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 }

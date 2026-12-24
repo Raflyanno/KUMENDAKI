@@ -483,13 +483,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _NavCapsuleItem(
                     icon: Icons.explore_rounded,
-                    label: 'Explore',
+                    label: 'Jelajah',
                     active: _navIndex == 0,
                     onTap: () => setState(() => _navIndex = 0),
                   ),
                   _NavCapsuleItem(
                     icon: Icons.calendar_today_outlined,
-                    label: 'Plan',
+                    label: 'Rencana',
                     active: _navIndex == 1,
                     onTap: () {
                       setState(() => _navIndex = 1);
@@ -503,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   _NavCapsuleItem(
                     icon: Icons.near_me_outlined,
-                    label: 'Active',
+                    label: 'Aktif',
                     active: _navIndex == 2,
                     onTap: () {
                       setState(() => _navIndex = 2);
@@ -517,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   _NavCapsuleItem(
                     icon: Icons.person_outline_rounded,
-                    label: 'Profile',
+                    label: 'Profil',
                     active: _navIndex == 3,
                     onTap: () {
                       setState(() => _navIndex = 3);

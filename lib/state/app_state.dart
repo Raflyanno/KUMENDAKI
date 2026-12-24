@@ -23,13 +23,21 @@ class KumendakiState extends ChangeNotifier {
   List<UserPassportSticker> stickers = [];
   int totalPoints = 0;
   bool isInitialized = false;
+  bool onboardingCompleted = false;
 
   Future<void> init() async {
     mountains = await _db.getMountains();
     auditLogs = await _db.getAuditLogs();
     stickers = await _db.getStickers(currentUser.id);
     totalPoints = stickers.length * 250;
+    onboardingCompleted = await _db.getOnboardingCompleted();
     isInitialized = true;
+    notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    onboardingCompleted = true;
+    await _db.setOnboardingCompleted(true);
     notifyListeners();
   }
 

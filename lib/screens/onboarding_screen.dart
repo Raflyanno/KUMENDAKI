@@ -12,7 +12,9 @@ class OnboardingScreen extends StatelessWidget {
 
   const OnboardingScreen({super.key, required this.state});
 
-  void _goToHome(BuildContext context) {
+  Future<void> _goToHome(BuildContext context) async {
+    await state.completeOnboarding();
+    if (!context.mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => HomeScreen(state: state)),
     );
